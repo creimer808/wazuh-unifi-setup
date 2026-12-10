@@ -1,0 +1,131 @@
+<!--
+  UniFi Network decoders v5
+  CEF uses one parent plus same-name child variants (Wazuh decoder groups).
+  Other sections parse Wi-Fi, DHCP, DNS, firewall and service logs.
+-->
+
+<!-- ============================ CEF ============================ -->
+<decoder name="unifi-cef">
+  <program_name>^CEF$</program_name>
+  <prematch type="pcre2">^0\|Ubiquiti\|</prematch>
+</decoder>
+
+<!-- IPS / IDS threat event -->
+<decoder name="unifi-cef-ext">
+  <parent>unifi-cef</parent>
+  <regex type="pcre2">^0\|[^|]*\|[^|]*\|([^|]*)\|([^|]*)\|([^|]*)\|(\d+)\|UNIFIcategory=(.*?) UNIFIhost=(.*?) proto=(\S+) spt=(\d+) dpt=(\d+) act=(\S+) app=(\S*) UNIFIrisk=(\S+) UNIFIpolicyName=(.*?) UNIFIpolicyType=(\S+) UNIFIdirection=(\S+) .*?\bsrc=([\d.a-fA-F:]+) dst=([\d.a-fA-F:]+) UNIFIsrcRegion=(\S*) UNIFIdstZone=(\S*) .*?UNIFIipsSignature=(.*?) UNIFIipsSignatureId=(\d*) .*?UNIFIutcTime=(\S+) msg=(.*)$</regex>
+  <order>cef.dev_version, cef.class_id, cef.name, cef.severity, unifi.category, unifi.host, protocol, src_port, dst_port, unifi.action, unifi.app, unifi.risk, unifi.policy_name, unifi.policy_type, unifi.direction, src_ip, dst_ip, unifi.src_region, unifi.dst_zone, unifi.ips_signature, unifi.ips_signature_id, unifi.utc_time, unifi.msg</order>
+</decoder>
+
+<!-- Wireless client connected / new client (400, 412) -->
+<decoder name="unifi-cef-ext">
+  <parent>unifi-cef</parent>
+  <regex type="pcre2">^0\|[^|]*\|[^|]*\|([^|]*)\|(4(?:00|12))\|([^|]*)\|(\d+)\|UNIFIcategory=(.*?) UNIFIhost=(.*?) UNIFIconnectedToDeviceName=(.*?) UNIFIconnectedToDeviceIp=([\d.a-fA-F:]+) UNIFIconnectedToDeviceMac=([\da-fA-F:]+) UNIFIconnectedToDeviceModel=(.*?) UNIFIconnectedToDeviceVersion=(\S+) UNIFIclientAlias=(.*?) UNIFIclientHostname=(.*?) UNIFIclientIp=([\d.a-fA-F:]+) UNIFIclientMac=([\da-fA-F:]+) UNIFIwifiChannel=(\d+) UNIFIwifiChannelWidth=(\d+) UNIFIwifiName=(.*?) UNIFIwifiBand=(\S+) UNIFIauthMethod=(\S+) UNIFIWiFiRssi=(-?\d+) UNIFInetworkName=(.*?) UNIFInetworkSubnet=(\S+) UNIFInetworkVlan=(\d+) UNIFIutcTime=(\S+) msg=(.*)$</regex>
+  <order>cef.dev_version, cef.class_id, cef.name, cef.severity, unifi.category, unifi.host, unifi.connected_device_name, unifi.connected_device_ip, unifi.connected_device_mac, unifi.connected_device_model, unifi.connected_device_version, unifi.client_alias, unifi.client_hostname, unifi.client_ip, unifi.client_mac, unifi.wifi_channel, unifi.wifi_channel_width, unifi.wifi_name, unifi.wifi_band, unifi.auth_method, unifi.wifi_rssi, unifi.network_name, unifi.network_subnet, unifi.network_vlan, unifi.utc_time, unifi.msg</order>
+</decoder>
+
+<!-- Wireless client disconnected (401) -->
+<decoder name="unifi-cef-ext">
+  <parent>unifi-cef</parent>
+  <regex type="pcre2">^0\|[^|]*\|[^|]*\|([^|]*)\|401\|([^|]*)\|(\d+)\|UNIFIcategory=(.*?) UNIFIhost=(.*?) UNIFIlastConnectedToDeviceName=(.*?) UNIFIlastConnectedToDeviceIp=([\d.a-fA-F:]+) UNIFIlastConnectedToDeviceMac=([\da-fA-F:]+) UNIFIlastConnectedToDeviceModel=(.*?) UNIFIlastConnectedToDeviceVersion=(\S+) UNIFIclientAlias=(.*?) UNIFIclientHostname=(.*?) UNIFIclientIp=([\d.a-fA-F:]+) UNIFIclientMac=([\da-fA-F:]+) UNIFIwifiChannel=(\d+) UNIFIwifiChannelWidth=(\d+) UNIFIwifiName=(.*?) UNIFIwifiBand=(\S+) UNIFIwifiAirtimeUtilization=(\d+) UNIFIwifiInterference=(\d+) UNIFIlastConnectedToWiFiRssi=(-?\d+) UNIFIduration=(.*?) UNIFIusageDown=(.*?) UNIFIusageUp=(.*?) UNIFInetworkName=(.*?) UNIFInetworkSubnet=(\S+) UNIFInetworkVlan=(\d+) UNIFIutcTime=(\S+) msg=(.*)$</regex>
+  <order>cef.dev_version, cef.name, cef.severity, unifi.category, unifi.host, unifi.last_device_name, unifi.last_device_ip, unifi.last_device_mac, unifi.last_device_model, unifi.last_device_version, unifi.client_alias, unifi.client_hostname, unifi.client_ip, unifi.client_mac, unifi.wifi_channel, unifi.wifi_channel_width, unifi.wifi_name, unifi.wifi_band, unifi.wifi_airtime, unifi.wifi_interference, unifi.wifi_rssi, unifi.duration, unifi.usage_down, unifi.usage_up, unifi.network_name, unifi.network_subnet, unifi.network_vlan, unifi.utc_time, unifi.msg</order>
+</decoder>
+
+<!-- Wireless client roamed (402) -->
+<decoder name="unifi-cef-ext">
+  <parent>unifi-cef</parent>
+  <regex type="pcre2">^0\|[^|]*\|[^|]*\|([^|]*)\|402\|([^|]*)\|(\d+)\|UNIFIcategory=(.*?) UNIFIhost=(.*?) UNIFIconnectedToDeviceName=(.*?) UNIFIconnectedToDeviceIp=([\d.a-fA-F:]+) UNIFIconnectedToDeviceMac=([\da-fA-F:]+) UNIFIconnectedToDeviceModel=(.*?) UNIFIconnectedToDeviceVersion=(\S+) UNIFIlastConnectedToDeviceName=(.*?) UNIFIlastConnectedToDeviceIp=([\d.a-fA-F:]+) UNIFIlastConnectedToDeviceMac=([\da-fA-F:]+) UNIFIlastConnectedToDeviceModel=(.*?) UNIFIlastConnectedToDeviceVersion=(\S+) UNIFIclientAlias=(.*?) UNIFIclientHostname=(.*?) UNIFIclientIp=([\d.a-fA-F:]+) UNIFIclientMac=([\da-fA-F:]+) UNIFIwifiChannel=(\d+) UNIFIwifiChannelWidth=(\d+) UNIFIwifiName=(.*?) UNIFIwifiBand=(\S+) UNIFIWiFiRssi=(-?\d+) UNIFIlastConnectedToWiFiChannel=(\d+) UNIFIlastConnectedToWiFiChannelWidth=(\d+) UNIFIlastConnectedToWiFiBand=(\S+) UNIFIlastConnectedToWiFiRssi=(-?\d+) UNIFIutcTime=(\S+) msg=(.*)$</regex>
+  <order>cef.dev_version, cef.name, cef.severity, unifi.category, unifi.host, unifi.connected_device_name, unifi.connected_device_ip, unifi.connected_device_mac, unifi.connected_device_model, unifi.connected_device_version, unifi.last_device_name, unifi.last_device_ip, unifi.last_device_mac, unifi.last_device_model, unifi.last_device_version, unifi.client_alias, unifi.client_hostname, unifi.client_ip, unifi.client_mac, unifi.wifi_channel, unifi.wifi_channel_width, unifi.wifi_name, unifi.wifi_band, unifi.wifi_rssi, unifi.last_wifi_channel, unifi.last_wifi_channel_width, unifi.last_wifi_band, unifi.last_wifi_rssi, unifi.utc_time, unifi.msg</order>
+</decoder>
+
+<!-- Wired client disconnected / connected (404, 405) -->
+<decoder name="unifi-cef-ext">
+  <parent>unifi-cef</parent>
+  <regex type="pcre2">^0\|[^|]*\|[^|]*\|([^|]*)\|(4(?:04|05))\|([^|]*)\|(\d+)\|UNIFIcategory=(.*?) UNIFIhost=(.*?) UNIFIlastConnectedToDeviceName=(.*?) UNIFIlastConnectedToDevicePort=(\d+) UNIFIlastConnectedToDeviceIp=([\d.a-fA-F:]+) UNIFIlastConnectedToDeviceMac=([\da-fA-F:]+) UNIFIlastConnectedToDeviceModel=(.*?) UNIFIlastConnectedToDeviceVersion=(\S+) UNIFIclientAlias=(.*?) UNIFIclientIp=([\d.a-fA-F:]+) UNIFIclientMac=([\da-fA-F:]+) UNIFIduration=(.*?) UNIFIusageDown=(.*?) UNIFIusageUp=(.*?) UNIFInetworkName=(.*?) UNIFInetworkSubnet=(\S+) UNIFInetworkVlan=(\d+) UNIFIutcTime=(\S+) msg=(.*)$</regex>
+  <order>cef.dev_version, cef.class_id, cef.name, cef.severity, unifi.category, unifi.host, unifi.last_device_name, unifi.last_device_port, unifi.last_device_ip, unifi.last_device_mac, unifi.last_device_model, unifi.last_device_version, unifi.client_alias, unifi.client_ip, unifi.client_mac, unifi.duration, unifi.usage_down, unifi.usage_up, unifi.network_name, unifi.network_subnet, unifi.network_vlan, unifi.utc_time, unifi.msg</order>
+</decoder>
+
+<!-- Audit / admin access -->
+<decoder name="unifi-cef-ext">
+  <parent>unifi-cef</parent>
+  <regex type="pcre2">^0\|[^|]*\|[^|]*\|([^|]*)\|([^|]*)\|([^|]*)\|(\d+)\|UNIFIcategory=(.*?) UNIFIhost=(.*?) UNIFIaccessMethod=(\S+) UNIFIadmin=(.*?) src=([\d.a-fA-F:]+) UNIFIutcTime=(\S+) msg=(.*)$</regex>
+  <order>cef.dev_version, cef.class_id, cef.name, cef.severity, unifi.category, unifi.host, unifi.access_method, unifi.admin, src_ip, unifi.utc_time, unifi.msg</order>
+</decoder>
+
+<!-- Fallback for other CEF events -->
+<decoder name="unifi-cef-ext">
+  <parent>unifi-cef</parent>
+  <regex type="pcre2">^0\|[^|]*\|[^|]*\|([^|]*)\|([^|]*)\|([^|]*)\|(\d+)\|UNIFIcategory=(.*?) UNIFIhost=(.*?) UNIFIutcTime=(\S+) msg=(.*)$</regex>
+  <order>cef.dev_version, cef.class_id, cef.name, cef.severity, unifi.category, unifi.host, unifi.utc_time, unifi.msg</order>
+</decoder>
+
+<!-- ============================ Wi-Fi / AP ============================ -->
+<decoder name="unifi-hostapd">
+  <prematch type="pcre2">hostapd\[\d+\]: \S+: STA [\da-fA-F:]+</prematch>
+  <regex type="pcre2">hostapd\[\d+\]: (\S+): STA ([\da-fA-F:]+) (.*)$</regex>
+  <order>unifi.vap, unifi.sta_mac, unifi.event</order>
+</decoder>
+
+<decoder name="unifi-stahtd">
+  <prematch type="pcre2">stahtd_dump_event\(\): \{</prematch>
+  <regex type="pcre2">"mac":"([^"]+)".*?"vap":"([^"]*)".*?"event_type":"([^"]+)".*?"assoc_status":"([^"]*)"</regex>
+  <order>unifi.sta_mac, unifi.vap, unifi.event_type, unifi.assoc_status</order>
+</decoder>
+
+<decoder name="unifi-mcad-anomaly">
+  <prematch type="pcre2">wireless_agg_stats\.log_sta_anomalies\(\)</prematch>
+  <regex type="pcre2">bssid=([\da-fA-F:]+) radio=(\S+) vap=(\S+) sta=([\da-fA-F:]+) satisfaction_now=(\d+) anomalies=(.*)$</regex>
+  <order>unifi.bssid, unifi.radio, unifi.vap, unifi.sta_mac, unifi.satisfaction, unifi.anomalies</order>
+</decoder>
+
+<decoder name="unifi-wevent">
+  <prematch type="pcre2">wevent.*EVENT_(?:STA|AP|VPN|GW)_\w+</prematch>
+  <regex type="pcre2">(EVENT_\w+) (\S+): ([\da-fA-F:]+) / (\d+)</regex>
+  <order>unifi.event, unifi.vap, unifi.sta_mac, unifi.reason</order>
+</decoder>
+
+<decoder name="unifi-wevent">
+  <prematch type="pcre2">wevent.*EVENT_\w+</prematch>
+  <regex type="pcre2">(EVENT_\w+)</regex>
+  <order>unifi.event</order>
+</decoder>
+
+<!-- ============================ DHCP ============================ -->
+<decoder name="unifi-dnsmasq-dhcp">
+  <prematch type="pcre2">dnsmasq-dhcp\[\d+\]: DHCP(?:ACK|REQUEST|OFFER|NAK)</prematch>
+  <regex type="pcre2">dnsmasq-dhcp\[\d+\]: DHCP(\w+)\((\S+)\) ([\d.]+) ([\da-fA-F:]+)(?: (\S+))?</regex>
+  <order>unifi.dhcp_action, unifi.iface, unifi.client_ip, unifi.client_mac, unifi.client_hostname</order>
+</decoder>
+
+<!-- ============================ DNS ============================ -->
+<decoder name="unifi-coredns">
+  <prematch type="pcre2">coredns\[\d+\]: \{"timestamp"</prematch>
+  <regex type="pcre2">"type":"([^"]+)".*?"category":"([^"]*)".*?"domain":"([^"]+)".*?"src_ip":"([^"]+)".*?"protocol":"([^"]+)"</regex>
+  <order>unifi.dns_event, unifi.dns_category, unifi.dns_domain, unifi.client_ip, unifi.protocol</order>
+</decoder>
+
+<!-- ============================ Firewall ============================ -->
+<decoder name="unifi-firewall">
+  <prematch type="pcre2">\[(?:PREROUTING-DNAT-\d+|FW-[A-Z0-9-]+|UFW [A-Z]+|FLOW)\]</prematch>
+  <regex type="pcre2">\[([A-Z0-9-]+(?: [A-Z]+)?)\] (?:DESCR="([^"]*)")?.*?\bIN=(\S*).*?\bSRC=([\d.a-fA-F:]+) DST=([\d.a-fA-F:]+).*?\bPROTO=(\w+)(?: SPT=(\d+))?(?: DPT=(\d+))?</regex>
+  <order>unifi.action, unifi.description, unifi.in_iface, src_ip, dst_ip, protocol, src_port, dst_port</order>
+</decoder>
+
+<!-- ============================ Service/system ============================ -->
+<decoder name="unifi-inadyn">
+  <prematch type="pcre2">inadyn\[\d+\]:</prematch>
+  <regex type="pcre2">(inadyn)\[\d+\]: (.*)$</regex>
+  <order>unifi.program, unifi.msg</order>
+</decoder>
+
+<decoder name="unifi-earlyoom">
+  <prematch type="pcre2">earlyoom\[\d+\]:</prematch>
+  <regex type="pcre2">(earlyoom)\[\d+\]: (.*)$</regex>
+  <order>unifi.program, unifi.msg</order>
+</decoder>
+
+<decoder name="unifi-system">
+  <prematch type="pcre2">(?:ubios-udapi-server|unifi-mq-broker|syslog-ng|logguard|odhcp6c|ubnt-rf-env|ubnt_ai_daemon|dbus-daemon|coredns)\[\d+\]:</prematch>
+  <regex type="pcre2">([A-Za-z0-9_.-]+)\[(\d+)\]: (.*)$</regex>
+  <order>unifi.program, unifi.pid, unifi.msg</order>
+</decoder>
